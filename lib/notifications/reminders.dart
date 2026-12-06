@@ -32,6 +32,13 @@ List<Reminder> plannedReminders(
     add(at9(c.dueDate.subtract(const Duration(days: 1))), '${c.description} vence amanhã.');
     add(at9(c.dueDate), '${c.description} vence hoje.');
   }
+  // Vencimento de aplicações (uma semana antes e no dia), sem valores.
+  for (final i in data.investments) {
+    final m = i.maturityDate;
+    if (i.archived || m == null) continue;
+    add(at9(m.subtract(const Duration(days: 7))), '"${i.name}" vence daqui a uma semana.');
+    add(at9(m), '"${i.name}" vence hoje.');
+  }
   for (final g in data.kixikilas) {
     if (g.archived) continue;
     final s = KixikilaEngine.status(data.ledger, g, data.kixikilaRecords);

@@ -67,6 +67,17 @@ Future<MemoryLocalStore> sampleStore() async {
     accountId: 'a',
     createdAt: day,
   ));
+  await store.saveInvestment(Investment(
+    id: 'inv1',
+    type: InvestmentType.treasuryBond,
+    name: 'OT 2028',
+    institution: 'BAI',
+    amount: const Money(100000000, aoa),
+    annualRateBp: 1650,
+    startDate: day,
+    maturityDate: DateTime(2028, 11, 1),
+    createdAt: day,
+  ));
   return store;
 }
 
@@ -86,6 +97,8 @@ void main() {
     expect(withoutDate(back), withoutDate(snap));
     expect(back.profile.photo, [1, 2, 3]);
     expect(back.movements.last.reverses, 'm1');
+    expect(back.investments.single.annualRateBp, 1650);
+    expect(back.investments.single.maturityDate, DateTime(2028, 11, 1));
   });
 
   test('palavra-passe errada, ficheiro alterado ou curta', () async {

@@ -16,7 +16,7 @@ O FINTRACK é uma aplicação de gestão financeira pessoal. Esta política expl
 ## Que dados tratamos
 
 - **Perfil:** nome, alcunha e, se quiser, uma fotografia.
-- **Dados financeiros que regista:** contas, saldos iniciais, movimentos, categorias, compromissos, orçamentos, objetivos e grupos de Kixikila (os outros membros são apenas nomes que escreve).
+- **Dados financeiros que regista:** contas, saldos iniciais, movimentos, categorias, compromissos, orçamentos, objetivos, grupos de Kixikila (os outros membros são apenas nomes que escreve) e as aplicações da área Investidor.
 - **Segurança:** o PIN nunca é guardado. Guardamos apenas um verificador derivado com Argon2id e as chaves no Android Keystore ou no iOS Keychain.
 - **Conta FINTRACK (opcional):** e-mail, palavra-passe (guardada pelo fornecedor de autenticação apenas em forma irreversível), nome e sistema de cada telemóvel ligado à conta, e os seus dados financeiros **cifrados** no telemóvel.
 - **Premium (opcional):** o plano subscrito e a data de validade, confirmados junto da Google Play ou da App Store. Os dados de pagamento ficam apenas na loja; o FINTRACK nunca os recebe.

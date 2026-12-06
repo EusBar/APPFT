@@ -758,6 +758,39 @@ void main() {
     expect(find.byKey(const Key('export-year')), findsOneWidget);
   });
 
+  testWidgets('Investidor: registar uma aplicação, aprender e simular', (tester) async {
+    await setUpUser(tester);
+    await tester.tap(find.text('Contas').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open-investor')));
+    await tester.pumpAndSettle();
+    expect(find.text('Registe as suas aplicações'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('add-investment')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('inv-name')), 'Depósito 12 meses');
+    await tester.enterText(find.byKey(const Key('inv-amount')), '500 000');
+    await tester.enterText(find.byKey(const Key('inv-rate')), '10');
+    final save = find.byKey(const Key('inv-save'));
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    final inv = data.investmentsById.values.single;
+    expect(inv.amount, const Money(50000000, Currency.aoa));
+    expect(inv.annualRateBp, 1000);
+    expect(find.text('Depósito 12 meses'), findsOneWidget);
+
+    await tester.tap(find.text('Aprender'));
+    await tester.pumpAndSettle();
+    expect(find.text('Antes de investir'), findsOneWidget);
+
+    await tester.tap(find.text('Simular'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sim-result')), findsOneWidget, reason: 'Premium em experiência grátis');
+  });
+
   testWidgets('FINTRACK AI: Smart Entry prepara, o utilizador revê e grava', (tester) async {
     await setUpUser(tester);
     await tester.tap(find.text('IA'));

@@ -17,6 +17,7 @@ class FinanceData {
     this.contributions = const [],
     this.kixikilas = const [],
     this.kixikilaRecords = const [],
+    this.investments = const [],
   }) : ledger = Ledger(accounts, movements, commitments: commitments);
 
   final List<Budget> budgets;
@@ -24,6 +25,9 @@ class FinanceData {
   final List<GoalContribution> contributions;
   final List<KixikilaGroup> kixikilas;
   final List<KixikilaRecord> kixikilaRecords;
+
+  /// Área Investidor (aplicações registadas; não entram no saldo das contas).
+  final List<Investment> investments;
 
   /// Sugestões de categoria a partir do histórico (IA local, no aparelho).
   late final CategorySuggester suggester = CategorySuggester(ledger.movements);
@@ -57,6 +61,7 @@ final financeProvider = FutureProvider.autoDispose<FinanceData>((ref) async {
   final contributions = await store.goalContributions();
   final kixikilas = await store.kixikilaGroups();
   final kixikilaRecords = await store.kixikilaRecords();
+  final investments = await store.investments();
   return FinanceData(
     accounts: accounts,
     categories: categories,
@@ -67,6 +72,7 @@ final financeProvider = FutureProvider.autoDispose<FinanceData>((ref) async {
     contributions: contributions,
     kixikilas: kixikilas,
     kixikilaRecords: kixikilaRecords,
+    investments: investments,
   );
 });
 

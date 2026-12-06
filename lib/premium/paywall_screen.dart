@@ -28,6 +28,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     (Icons.show_chart_rounded, 'Tendências e observações', 'Curvas de 6 meses, ritmo, projeções e alertas.'),
     (Icons.bolt_rounded, 'Smart Entry', 'Escreva ou cole o SMS do banco: o movimento prepara-se sozinho.'),
     (Icons.picture_as_pdf_outlined, 'Relatórios em PDF e Excel', 'Cada mês e o ano inteiro, prontos a partilhar ou a guardar.'),
+    (Icons.calculate_outlined, 'Simuladores de investimento', 'Juros compostos e comparação entre aplicações.'),
   ];
 
   @override

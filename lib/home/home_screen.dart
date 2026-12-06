@@ -8,6 +8,7 @@ import '../ai/ai_view.dart';
 import '../cloud/cloud_api.dart';
 import '../cloud/cloud_controller.dart';
 import '../design/backdrop.dart';
+import '../investor/investor_screen.dart';
 import '../design/plate.dart';
 import '../design/country_photos.dart';
 import '../design/labels.dart';
@@ -583,6 +584,9 @@ class _AccountsView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(FtSpace.lg, FtSpace.sm, FtSpace.lg, 96),
       children: [
+        // Área Investidor: separada, para não sobrecarregar as contas.
+        _InvestorEntry(data: data, discreet: discreet),
+        const SizedBox(height: FtSpace.md),
         TextPlate(
           child: Column(children: [
             for (final a in data.openAccounts) _AccountRow(account: a, data: data, discreet: discreet),
@@ -693,6 +697,57 @@ class NewAccountScreen extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+
+/// Entrada da área Investidor, no topo do separador Contas.
+class _InvestorEntry extends StatelessWidget {
+  const _InvestorEntry({required this.data, required this.discreet});
+
+  final FinanceData data;
+  final bool discreet;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.extension<FtColors>()!;
+    final active = [for (final i in data.investments) if (!i.archived) i];
+    final totals = InvestmentEngine.totals(active, today: DateTime.now());
+    final summary = active.isEmpty
+        ? 'Acompanhe OT, BT, depósitos a prazo, ações e fundos. Aprenda e simule.'
+        : '${active.length} ${active.length == 1 ? 'aplicação' : 'aplicações'} · '
+            '${totals.values.map((t) => amountText(t.$2, discreet: discreet)).join(' · ')}';
+    return InkWell(
+      key: const Key('open-investor'),
+      borderRadius: BorderRadius.circular(FtRadius.lg),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const InvestorScreen())),
+      child: Container(
+        padding: const EdgeInsets.all(FtSpace.md),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(FtRadius.lg),
+          gradient: LinearGradient(colors: [
+            colors.aiAccent.withValues(alpha: 0.22),
+            theme.colorScheme.surface.withValues(alpha: 0.75),
+          ]),
+          border: Border.all(color: colors.aiAccent.withValues(alpha: 0.4)),
+        ),
+        child: Row(children: [
+          CircleAvatar(
+            backgroundColor: colors.aiAccent.withValues(alpha: 0.2),
+            child: Icon(Icons.trending_up_rounded, color: colors.aiAccent),
+          ),
+          const SizedBox(width: FtSpace.md),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Investidor', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              Text(summary, style: theme.textTheme.bodySmall),
+            ]),
+          ),
+          const Icon(Icons.chevron_right),
+        ]),
       ),
     );
   }

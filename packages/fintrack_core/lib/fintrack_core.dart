@@ -13,6 +13,7 @@ export 'src/commitment.dart';
 export 'src/csv.dart';
 export 'src/currency.dart';
 export 'src/ids.dart';
+export 'src/investment.dart';
 export 'src/kixikila.dart';
 export 'src/importer.dart';
 export 'src/ledger.dart';

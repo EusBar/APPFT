@@ -19,6 +19,7 @@ class Snapshot {
     required this.contributions,
     required this.kixikilas,
     required this.kixikilaRecords,
+    this.investments = const [],
     required this.createdAt,
   });
 
@@ -35,6 +36,7 @@ class Snapshot {
   final List<GoalContribution> contributions;
   final List<KixikilaGroup> kixikilas;
   final List<KixikilaRecord> kixikilaRecords;
+  final List<Investment> investments;
   final DateTime createdAt;
 
   static Future<Snapshot> read(LocalStore store) async {
@@ -51,6 +53,7 @@ class Snapshot {
       contributions: await store.goalContributions(),
       kixikilas: await store.kixikilaGroups(),
       kixikilaRecords: await store.kixikilaRecords(),
+      investments: await store.investments(),
       createdAt: DateTime.now(),
     );
   }
@@ -189,6 +192,23 @@ class Snapshot {
               'kind': r.kind.code,
               'movementId': r.movementId,
               'createdAt': r.createdAt.millisecondsSinceEpoch,
+            },
+        ],
+        'investments': [
+          for (final i in investments)
+            {
+              'id': i.id,
+              'type': i.type.code,
+              'name': i.name,
+              'institution': i.institution,
+              'amount': _money(i.amount),
+              'currentValue': i.currentValue == null ? null : _money(i.currentValue!),
+              'rateBp': i.annualRateBp,
+              'startDate': _d(i.startDate),
+              'maturityDate': i.maturityDate == null ? null : _d(i.maturityDate!),
+              'note': i.note,
+              'archived': i.archived,
+              'createdAt': i.createdAt.millisecondsSinceEpoch,
             },
         ],
       };
@@ -330,6 +350,23 @@ class Snapshot {
             kind: KixikilaRecordKind.fromCode(r['kind']! as String),
             movementId: r['movementId']! as String,
             createdAt: _t(r['createdAt']),
+          ),
+      ],
+      investments: [
+        for (final i in list('investments'))
+          Investment(
+            id: i['id']! as String,
+            type: InvestmentType.fromCode(i['type']! as String),
+            name: i['name']! as String,
+            institution: i['institution'] as String?,
+            amount: _m(i['amount']),
+            currentValue: i['currentValue'] == null ? null : _m(i['currentValue']),
+            annualRateBp: i['rateBp'] as int?,
+            startDate: DateTime.parse(i['startDate']! as String),
+            maturityDate: i['maturityDate'] == null ? null : DateTime.parse(i['maturityDate']! as String),
+            note: i['note'] as String? ?? '',
+            archived: i['archived'] as bool? ?? false,
+            createdAt: _t(i['createdAt']),
           ),
       ],
     );

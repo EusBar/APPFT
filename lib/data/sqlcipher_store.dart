@@ -15,7 +15,7 @@ class SqlCipherStoreFactory implements LocalStoreFactory {
   const SqlCipherStoreFactory();
 
   static const _fileName = 'fintrack.db';
-  static const _version = 7;
+  static const _version = 8;
 
   Future<String> _path() async => p.join(await getDatabasesPath(), _fileName);
 
@@ -31,7 +31,7 @@ class SqlCipherStoreFactory implements LocalStoreFactory {
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, version) async {
         final batch = db.batch();
-        for (final statement in [..._schemaV1, ..._schemaV2, ..._schemaV3, ..._schemaV4, ..._schemaV5, ..._schemaV6, ..._schemaV7]) {
+        for (final statement in [..._schemaV1, ..._schemaV2, ..._schemaV3, ..._schemaV4, ..._schemaV5, ..._schemaV6, ..._schemaV7, ..._schemaV8]) {
           batch.execute(statement);
         }
         _seedCategories(batch);
@@ -67,6 +67,11 @@ class SqlCipherStoreFactory implements LocalStoreFactory {
         }
         if (from < 7) {
           for (final statement in _schemaV7) {
+            batch.execute(statement);
+          }
+        }
+        if (from < 8) {
+          for (final statement in _schemaV8) {
             batch.execute(statement);
           }
         }
@@ -201,6 +206,27 @@ class SqlCipherStoreFactory implements LocalStoreFactory {
       date TEXT NOT NULL,
       created_at INTEGER NOT NULL
     )''',
+  ];
+
+  /// Área Investidor: aplicações registadas pelo utilizador.
+  static const _schemaV8 = [
+    '''
+    CREATE TABLE investments (
+      id TEXT PRIMARY KEY,
+      type TEXT NOT NULL,
+      name TEXT NOT NULL,
+      institution TEXT,
+      amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+      currency TEXT NOT NULL,
+      current_minor INTEGER,
+      rate_bp INTEGER,
+      start_date TEXT NOT NULL,
+      maturity_date TEXT,
+      note TEXT NOT NULL DEFAULT '',
+      archived INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL
+    )
+    ''',
   ];
 
   /// Etapa 4: definições internas (sessão da nuvem) e estado de sincronização.
@@ -648,6 +674,57 @@ class _SqlCipherStore implements LocalStore {
     });
   }
 
+  static Map<String, Object?> _investmentRow(Investment i) => {
+        'id': i.id,
+        'type': i.type.code,
+        'name': i.name,
+        'institution': i.institution,
+        'amount_minor': i.amount.minor,
+        'currency': i.currency.code,
+        'current_minor': i.currentValue?.minor,
+        'rate_bp': i.annualRateBp,
+        'start_date': _date(i.startDate),
+        'maturity_date': i.maturityDate == null ? null : _date(i.maturityDate!),
+        'note': i.note,
+        'archived': i.archived ? 1 : 0,
+        'created_at': i.createdAt.millisecondsSinceEpoch,
+      };
+
+  @override
+  Future<List<Investment>> investments() async {
+    final rows = await _db.query('investments', orderBy: 'created_at');
+    return [
+      for (final r in rows)
+        () {
+          final cur = Currency.fromCode(r['currency']! as String);
+          return Investment(
+            id: r['id']! as String,
+            type: InvestmentType.fromCode(r['type']! as String),
+            name: r['name']! as String,
+            institution: r['institution'] as String?,
+            amount: Money(r['amount_minor']! as int, cur),
+            currentValue: r['current_minor'] == null ? null : Money(r['current_minor']! as int, cur),
+            annualRateBp: r['rate_bp'] as int?,
+            startDate: DateTime.parse(r['start_date']! as String),
+            maturityDate: r['maturity_date'] == null ? null : DateTime.parse(r['maturity_date']! as String),
+            note: r['note'] as String? ?? '',
+            archived: r['archived'] == 1,
+            createdAt: DateTime.fromMillisecondsSinceEpoch(r['created_at']! as int),
+          );
+        }(),
+    ];
+  }
+
+  @override
+  Future<void> saveInvestment(Investment investment) async {
+    await _db.insert('investments', _investmentRow(investment), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  @override
+  Future<void> deleteInvestment(String id) async {
+    await _db.delete('investments', where: 'id = ?', whereArgs: [id]);
+  }
+
   @override
   Future<String?> getSetting(String key) async {
     final rows = await _db.query('settings', where: 'key = ?', whereArgs: [key]);
@@ -687,6 +764,7 @@ class _SqlCipherStore implements LocalStore {
       await txn.execute('DROP TRIGGER IF EXISTS movements_immutable_update');
       await txn.execute('DROP TRIGGER IF EXISTS movements_immutable_delete');
       for (final table in [
+        'investments',
         'kixikila_records',
         'kixikila_groups',
         'goal_contributions',
@@ -786,6 +864,9 @@ class _SqlCipherStore implements LocalStore {
           'created_at': r.createdAt.millisecondsSinceEpoch,
         });
       }
+      for (final inv in snap.investments) {
+        await txn.insert('investments', _investmentRow(inv));
+      }
       await txn.execute(SqlCipherStoreFactory._immutableUpdate);
       await txn.execute(SqlCipherStoreFactory._immutableDelete);
     });
@@ -797,6 +878,7 @@ class _SqlCipherStore implements LocalStore {
       await txn.execute('DROP TRIGGER IF EXISTS movements_immutable_update');
       await txn.execute('DROP TRIGGER IF EXISTS movements_immutable_delete');
       for (final table in [
+        'investments',
         'kixikila_records',
         'kixikila_groups',
         'goal_contributions',

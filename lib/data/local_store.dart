@@ -90,6 +90,11 @@ abstract interface class LocalStore {
   /// Grava o movimento da ronda e a ligação, numa única transação.
   Future<void> recordKixikila(Movement movement, KixikilaRecord record);
 
+  /// Área Investidor: aplicações registadas pelo utilizador.
+  Future<List<Investment>> investments();
+  Future<void> saveInvestment(Investment investment);
+  Future<void> deleteInvestment(String id);
+
   /// Definições internas guardadas na base cifrada (ex.: sessão da nuvem).
   Future<String?> getSetting(String key);
   Future<void> setSetting(String key, String? value);
@@ -130,6 +135,7 @@ class MemoryLocalStore implements LocalStore, LocalStoreFactory {
   final Map<String, Category> customCategories = {};
   final Map<String, KixikilaGroup> kixikilaById = {};
   final List<KixikilaRecord> kixikilaLog = [];
+  final Map<String, Investment> investmentsById = {};
   final Map<String, String> settings = {};
   Map<String, String> sync = {};
   Uint8List? openedWith;
@@ -154,6 +160,7 @@ class MemoryLocalStore implements LocalStore, LocalStoreFactory {
     customCategories.clear();
     kixikilaById.clear();
     kixikilaLog.clear();
+    investmentsById.clear();
     settings.clear();
     sync = {};
   }
@@ -206,6 +213,15 @@ class MemoryLocalStore implements LocalStore, LocalStoreFactory {
 
   @override
   Future<List<KixikilaRecord>> kixikilaRecords() async => List.unmodifiable(kixikilaLog);
+
+  @override
+  Future<List<Investment>> investments() async => investmentsById.values.toList();
+
+  @override
+  Future<void> saveInvestment(Investment investment) async => investmentsById[investment.id] = investment;
+
+  @override
+  Future<void> deleteInvestment(String id) async => investmentsById.remove(id);
 
   @override
   Future<void> recordKixikila(Movement movement, KixikilaRecord record) async {
@@ -336,6 +352,9 @@ class MemoryLocalStore implements LocalStore, LocalStoreFactory {
     kixikilaLog
       ..clear()
       ..addAll(s.kixikilaRecords);
+    investmentsById
+      ..clear()
+      ..addAll({for (final i in s.investments) i.id: i});
   }
 
   @override

@@ -13,6 +13,7 @@ Uma ferramenta de **registo e organização** das suas finanças pessoais. Os mo
 - **Não é um banco** nem uma instituição financeira. Não guarda, transfere ou movimenta dinheiro.
 - **Não se liga a contas bancárias** e nunca pede credenciais bancárias.
 - **Não presta aconselhamento financeiro profissional.** As dicas, estimativas e análises são informativas e educativas. As decisões são suas.
+- **Não é uma corretora nem recomenda investimentos.** A área Investidor regista as aplicações que já tem, explica os produtos e faz simulações; para investir, dirija-se a um banco ou corretora autorizados pela CMC.
 
 ## A sua responsabilidade
 
@@ -27,7 +28,7 @@ Valores marcados como **estimativa** (por exemplo, a previsão de consumo de um 
 ## Planos e pagamentos
 
 - As funções essenciais e toda a componente de segurança (PIN, biometria, cifra, AI Guard, cópias de segurança e sincronização) são **gratuitas**.
-- O **FINTRACK Premium** inclui o "Pergunte ao FINTRACK", o pulso financeiro, as tendências e observações, o Smart Entry e os relatórios em PDF e Excel.
+- O **FINTRACK Premium** inclui o "Pergunte ao FINTRACK", o pulso financeiro, as tendências e observações, o Smart Entry, os relatórios em PDF e Excel e os simuladores de investimento.
 - Cada instalação tem uma **experiência grátis de 14 dias** com todas as funções Premium.
 - A subscrição (mensal ou anual) é feita na Google Play ou na App Store, com o preço apresentado pela loja antes da compra. **Renova automaticamente** até a cancelar nas subscrições da loja; o cancelamento produz efeito no fim do período pago.
 - A subscrição fica ligada à sua conta FINTRACK e é confirmada pelo nosso servidor junto da loja.

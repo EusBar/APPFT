@@ -18,6 +18,7 @@ const _lists = {
   'goal_contribution': 'goalContributions',
   'kixikila': 'kixikilas',
   'kixikila_record': 'kixikilaRecords',
+  'investment': 'investments',
 };
 
 class SyncReport {

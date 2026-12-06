@@ -15,7 +15,8 @@ enum PremiumFeature {
   trends('Tendências e observações'),
   smartEntry('Smart Entry'),
   pdf('Relatórios em PDF'),
-  excel('Exportação em Excel');
+  excel('Exportação em Excel'),
+  simulators('Simuladores de investimento');
 
   const PremiumFeature(this.label);
   final String label;
