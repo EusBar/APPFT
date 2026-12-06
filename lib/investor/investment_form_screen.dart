@@ -166,6 +166,7 @@ class _InvestmentFormScreenState extends ConsumerState<InvestmentFormScreen> {
         ],
       ),
       body: ListView(
+        key: const Key('inv-form'),
         padding: const EdgeInsets.all(FtSpace.lg),
         children: [
           DropdownButtonFormField<InvestmentType>(

@@ -772,7 +772,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('inv-amount')), '500 000');
     await tester.enterText(find.byKey(const Key('inv-rate')), '10');
     final save = find.byKey(const Key('inv-save'));
-    await tester.scrollUntilVisible(save, 200, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(save, 200, scrollable: find.descendant(of: find.byKey(const Key('inv-form')), matching: find.byType(Scrollable)).first);
     await tester.pumpAndSettle();
     await tester.tap(save);
     await tester.pumpAndSettle();
