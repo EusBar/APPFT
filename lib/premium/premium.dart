@@ -28,6 +28,7 @@ class PremiumState {
     this.until,
     this.productId,
     this.trialEnds,
+    this.prelaunch = false,
     this.storeAvailable = false,
     this.products = const [],
     this.busy = false,
@@ -42,14 +43,17 @@ class PremiumState {
 
   /// Fim da experiência grátis.
   final DateTime? trialEnds;
+
+  /// Antes de a app estar nas lojas não há como pagar: o Premium fica aberto.
+  final bool prelaunch;
   final bool storeAvailable;
   final List<PremiumProduct> products;
   final bool busy;
   final String? message;
 
   bool get subscribed => until != null && DateTime.now().isBefore(until!);
-  bool get inTrial => !subscribed && trialEnds != null && DateTime.now().isBefore(trialEnds!);
-  bool get unlocked => subscribed || inTrial;
+  bool get inTrial => !prelaunch && !subscribed && trialEnds != null && DateTime.now().isBefore(trialEnds!);
+  bool get unlocked => prelaunch || subscribed || inTrial;
 
   int get trialDaysLeft {
     final end = trialEnds;
@@ -62,6 +66,7 @@ class PremiumState {
     DateTime? until,
     String? productId,
     DateTime? trialEnds,
+    bool? prelaunch,
     bool? storeAvailable,
     List<PremiumProduct>? products,
     bool? busy,
@@ -73,6 +78,7 @@ class PremiumState {
         until: until ?? this.until,
         productId: productId ?? this.productId,
         trialEnds: trialEnds ?? this.trialEnds,
+        prelaunch: prelaunch ?? this.prelaunch,
         storeAvailable: storeAvailable ?? this.storeAvailable,
         products: products ?? this.products,
         busy: busy ?? this.busy,
@@ -82,7 +88,14 @@ class PremiumState {
 
 class PremiumController extends Notifier<PremiumState> {
   static const trialDays = 14;
-  static const _kTrialStart = 'premium.trialStart';
+
+  /// Passa a true na versão publicada nas lojas. Até lá o Premium é grátis
+  /// para todos e a experiência de 14 dias ainda não começa a contar.
+  static bool storesLaunched = false;
+
+  // Chave nova: a experiência conta a partir do lançamento nas lojas,
+  // não da instalação do APK de testes.
+  static const _kTrialStart = 'premium.trialStart.v2';
   static const _kUntil = 'premium.until';
   static const _kProduct = 'premium.product';
 
@@ -121,12 +134,21 @@ class PremiumController extends Notifier<PremiumState> {
   Future<void> _load() async {
     // Guardado no cofre do sistema (Keychain/Keystore), fora da base de dados.
     final secrets = ref.read(secretStoreProvider);
+    final until = int.tryParse(await secrets.read(_kUntil) ?? '');
+    if (!storesLaunched) {
+      state = state.copyWith(
+        loaded: true,
+        prelaunch: true,
+        until: until == null ? null : DateTime.fromMillisecondsSinceEpoch(until),
+        productId: await secrets.read(_kProduct),
+      );
+      return;
+    }
     var start = int.tryParse(await secrets.read(_kTrialStart) ?? '');
     if (start == null) {
       start = DateTime.now().millisecondsSinceEpoch;
       await secrets.write(_kTrialStart, '$start');
     }
-    final until = int.tryParse(await secrets.read(_kUntil) ?? '');
     state = state.copyWith(
       loaded: true,
       trialEnds: DateTime.fromMillisecondsSinceEpoch(start).add(const Duration(days: trialDays)),

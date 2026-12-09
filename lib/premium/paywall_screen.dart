@@ -77,6 +77,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             if (p.subscribed) ...[
               const SizedBox(height: FtSpace.md),
               _Pill(color: colors.income, text: 'Premium ativo. Obrigado por apoiar o FINTRACK!'),
+            ] else if (p.prelaunch) ...[
+              const SizedBox(height: FtSpace.md),
+              _Pill(
+                color: colors.income,
+                text: 'Grátis para todos até o FINTRACK chegar às lojas. Depois, 14 dias de experiência.',
+              ),
             ] else if (p.inTrial) ...[
               const SizedBox(height: FtSpace.md),
               _Pill(

@@ -833,7 +833,9 @@ void main() {
   });
 
   testWidgets('Premium: acabada a experiência, a IA fica bloqueada e a compra desbloqueia', (tester) async {
-    secrets.values['premium.trialStart'] =
+    PremiumController.storesLaunched = true;
+    addTearDown(() => PremiumController.storesLaunched = false);
+    secrets.values['premium.trialStart.v2'] =
         '${DateTime.now().subtract(const Duration(days: 20)).millisecondsSinceEpoch}';
     await setUpUser(tester);
     // O Premium fica ligado à conta: cria-se uma antes de subscrever.

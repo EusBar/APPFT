@@ -84,7 +84,9 @@ class SettingsScreen extends ConsumerWidget {
               title: const Text('FINTRACK Premium'),
               subtitle: Text(p.subscribed
                   ? 'Ativo'
-                  : p.inTrial
+                  : p.prelaunch
+                      ? 'Grátis até ao lançamento nas lojas'
+                      : p.inTrial
                       ? 'Experiência grátis: ${p.trialDaysLeft} ${p.trialDaysLeft == 1 ? 'dia' : 'dias'}'
                       : 'IA, tendências e relatórios em PDF'),
               trailing: const Icon(Icons.chevron_right),
